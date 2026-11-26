@@ -102,8 +102,8 @@ pub fn main_entry_for_plugin(
 					out_args,
 				},
 			)
-			.ok()
-			.unwrap_or(-1)
+			// -1 isn't an OfxStatus (hosts report it as an invalid status)
+			.unwrap_or(eOfxStatus_Failed)
 	}
 }
 

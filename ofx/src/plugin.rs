@@ -269,7 +269,13 @@ impl Dispatch for PluginDescriptor {
 				in_args,
 				out_args,
 			} => {
-				let mut mapped_action = self.map_action(action, handle, in_args, out_args)?;
+				let mut mapped_action = match self.map_action(action, handle, in_args, out_args) {
+					Ok(mapped_action) => mapped_action,
+					// The action isn't mapped, so neither this library nor the plugin traps it: the host must use its
+					// default. Resolve calls kOfxImageEffectActionGetFramesNeeded on effects with temporal clip access
+					Err(Error::InvalidAction) => return REPLY_DEFAULT,
+					Err(e) => return Err(e),
+				};
 
 				debug!("Mapped action found: {:?}", mapped_action);
 				self.before_execute(&mapped_action)?;
