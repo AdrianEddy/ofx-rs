@@ -416,12 +416,14 @@ impl PluginDescriptor {
 		let image_effect_suite = suites.image_effect();
 		let image_effect_opengl_render = suites.image_effect_opengl_render();
 		let parameter_suite = suites.parameter();
+		let time_line_suite = suites.time_line();
 		Ok(ImageEffectHandle::new(
 			handle,
 			property_suite,
 			image_effect_suite,
 			image_effect_opengl_render,
 			parameter_suite,
+			time_line_suite,
 		))
 	}
 

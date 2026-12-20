@@ -61,6 +61,7 @@ pub struct ImageEffectHandle {
 	image_effect: Rc<OfxImageEffectSuiteV1>,
 	image_effect_opengl_render: Option<Rc<OfxImageEffectOpenGLRenderSuiteV1>>,
 	parameter: Rc<OfxParameterSuiteV1>,
+	time_line: Rc<OfxTimeLineSuiteV1>,
 }
 
 #[derive(Clone)]
@@ -136,6 +137,7 @@ impl ImageEffectHandle {
 		image_effect: Rc<OfxImageEffectSuiteV1>,
 		image_effect_opengl_render: Option<Rc<OfxImageEffectOpenGLRenderSuiteV1>>,
 		parameter: Rc<OfxParameterSuiteV1>,
+		time_line: Rc<OfxTimeLineSuiteV1>,
 	) -> Self {
 		ImageEffectHandle {
 			inner,
@@ -143,6 +145,7 @@ impl ImageEffectHandle {
 			image_effect,
 			image_effect_opengl_render,
 			parameter,
+			time_line,
 		}
 	}
 }
@@ -632,6 +635,16 @@ impl ImageEffectHandle {
 
 	pub fn abort(&self) -> Result<Bool> {
 		Ok(suite_call!(abort in self.image_effect; self.inner) != 0)
+	}
+
+	/// First and last time (inclusive) of the timeline the effect is on, in the time of the effect (as in `kOfxPropTime`).
+	/// In DaVinci Resolve it's the part of the clip that is used on the timeline, but only during the render actions:
+	/// in the other ones it's the whole clip
+	pub fn get_time_bounds(&self) -> Result<RangeD> {
+		let mut range = RangeD { min: 0.0, max: 0.0 };
+		suite_fn!(getTimeBounds in self.time_line;
+			self.inner as *mut _, &mut range.min as *mut _, &mut range.max as *mut _)?;
+		Ok(range)
 	}
 
 	pub fn parameter_set(&self) -> Result<ParamSetHandle> {

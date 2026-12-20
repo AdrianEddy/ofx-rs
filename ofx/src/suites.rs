@@ -78,4 +78,8 @@ impl Suites {
 	pub fn parameter(&self) -> Rc<OfxParameterSuiteV1> {
 		self.parameter.clone()
 	}
+
+	pub fn time_line(&self) -> Rc<OfxTimeLineSuiteV1> {
+		self.time_line.clone()
+	}
 }
